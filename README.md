@@ -21,9 +21,19 @@ Options for `ask_codex` / `ask_claude`:
 - `sandbox` (Codex): `read-only` (default) / `workspace-write` / `danger-full-access`
 - `permission_mode` (Claude): `default` (read-only) / `acceptEdits` / `plan` / `bypassPermissions`
 
-## Setup
+## Easy install (Windows)
 
-Requirements: [Claude Code](https://docs.claude.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex), both logged in.
+Requirements: [Claude Code](https://docs.claude.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex), both installed and logged in.
+
+1. Download **`claude-codex-bridge-setup.exe`** from the [latest release](https://github.com/Dookie234/claude-codex-bridge/releases/latest).
+2. Double-click it. It installs the bridge to `%LOCALAPPDATA%\claude-codex-bridge`, registers it in **both** Claude Code and Codex, and tests it.
+   (Windows SmartScreen may warn because the exe isn't signed: click *More info → Run anyway*.)
+3. Open a **new** `claude` or `codex` session and say *"ask codex ..."* / *"ask claude ..."*.
+
+Uninstall: run `claude-codex-bridge-setup.exe --uninstall`.
+Build the exe yourself: `powershell -ExecutionPolicy Bypass -File installer\build.ps1` (uses the C# compiler built into Windows).
+
+## Manual setup
 
 1. Clone/download this repo somewhere, e.g. `C:\tools\claude-codex-bridge`.
 
