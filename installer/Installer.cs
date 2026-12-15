@@ -89,14 +89,12 @@ class Installer
                 Directory.CreateDirectory(Path.GetDirectoryName(cfg));
                 string toml = File.Exists(cfg) ? File.ReadAllText(cfg) : "";
                 if (toml.Length > 0) File.Copy(cfg, cfg + ".bak", true);
-                toml = RemoveTomlBlock(toml, CodexServerName).TrimEnd();
-                if (toml.Length > 0) toml += "\r\n\r\n";
-                toml += "[mcp_servers." + CodexServerName + "]\r\n"
-                      + "command = \"powershell\"\r\n"
+                string body = "command = \"powershell\"\r\n"
                       + "args = [\"-NoProfile\", \"-ExecutionPolicy\", \"Bypass\", \"-File\", '" + scriptPath + "', \"-Self\", \"codex\"]\r\n"
                       + "env_vars = [\"CC_BRIDGE_DEPTH\", \"CC_BRIDGE_MAX_DEPTH\"]\r\n"
                       + "startup_timeout_sec = 30\r\n"
                       + "tool_timeout_sec = 1800\r\n";
+                toml = SetTomlTable(toml, "[mcp_servers." + CodexServerName + "]", body);
                 File.WriteAllText(cfg, toml, new UTF8Encoding(false));
                 Ok("done (" + cfg + ", backup at config.toml.bak)");
 
@@ -154,6 +152,31 @@ class Installer
         }
         foreach (string f in fallbacks) if (File.Exists(f)) return f;
         return null;
+    }
+
+    // Sets one table's body in place if it exists (sub-tables like per-tool approvals are kept), else appends it.
+    static string SetTomlTable(string toml, string header, string body)
+    {
+        List<string> outLines = new List<string>();
+        bool skipping = false, found = false;
+        foreach (string raw in toml.Replace("\r\n", "\n").Split('\n'))
+        {
+            string t = raw.Trim();
+            if (t.StartsWith("["))
+            {
+                skipping = false;
+                if (t == header && !found) { found = true; skipping = true; outLines.Add(header); outLines.Add(body.TrimEnd()); outLines.Add(""); continue; }
+            }
+            if (!skipping) outLines.Add(raw);
+        }
+        string result = string.Join("\r\n", outLines.ToArray());
+        if (!found)
+        {
+            result = result.TrimEnd();
+            if (result.Length > 0) result += "\r\n\r\n";
+            result += header + "\r\n" + body;
+        }
+        return result;
     }
 
     // Removes [mcp_servers.<name>] and any [mcp_servers.<name>.*] sub-tables.
